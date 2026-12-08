@@ -1,0 +1,2 @@
+﻿# Particion aislada para /var/log con opciones restrictivas y cuotas
+/var/log_part.img  /var/log  ext4  defaults,nosuid,nodev,noexec,usrquota,grpquota  0  2

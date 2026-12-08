@@ -1,0 +1,12 @@
+﻿# Hardening SSH - srv-inventario-01 (192.168.56.20)
+Port 2222
+Protocol 2
+PermitRootLogin no
+MaxAuthTries 3
+PubkeyAuthentication yes
+PasswordAuthentication yes
+PermitEmptyPasswords no
+X11Forwarding no
+ClientAliveInterval 300
+ClientAliveCountMax 2
+Banner /etc/issue.net
