@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación Externa CSRF · Laboratorio C4</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f4f6f9;
+            color: #1e293b;
+            padding: 32px 16px;
+            line-height: 1.5;
+        }
+        .container { max-width: 720px; margin: 0 auto; }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #7c3aed;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        h1 { font-size: 1.2rem; margin-bottom: 8px; }
+        p { font-size: 0.9rem; color: #475569; margin-bottom: 16px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+        .box {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            background: #f8fafc;
+        }
+        .box h2 { font-size: 0.98rem; margin-bottom: 8px; }
+        .btn-vuln, .btn-sec {
+            width: 100%;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+        .btn-vuln { background: #dc2626; }
+        .btn-vuln:hover { background: #b91c1c; }
+        .btn-sec { background: #0f766e; }
+        .btn-sec:hover { background: #115e59; }
+        code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Simulador de Petición Forzada (CSRF)</h1>
+            <p>
+                Esta página simula un sitio externo malicioso que envía una petición <code>POST</code> oculta
+                para cambiar la cuenta bancaria del proveedor <strong>ID #1</strong> a <code>999988887777</code>
+                <strong>sin incluir un token CSRF válido</strong>.
+            </p>
+
+            <div class="grid">
+                <div class="box">
+                    <h2>1. Contra Versión Vulnerable</h2>
+                    <p>Acepta la petición forjada y altera la cuenta bancaria en la base de datos.</p>
+                    <form method="POST" action="http://localhost/lab_auditoria_c4/proveedor_vulnerable.php">
+                        <input type="hidden" name="id_proveedor" value="1">
+                        <input type="hidden" name="razon_social" value="Farmaceutica del Istmo">
+                        <input type="hidden" name="cuenta_bancaria" value="999988887777">
+                        <button type="submit" class="btn-vuln">Enviar CSRF a Vulnerable</button>
+                    </form>
+                </div>
+
+                <div class="box">
+                    <h2>2. Contra Versión Segura</h2>
+                    <p>Rechaza la petición con <code>HTTP 403</code> al detectar token CSRF ausente.</p>
+                    <form method="POST" action="http://localhost/lab_auditoria_c4/proveedor_seguro.php">
+                        <input type="hidden" name="id_proveedor" value="1">
+                        <input type="hidden" name="razon_social" value="Farmaceutica del Istmo">
+                        <input type="hidden" name="cuenta_bancaria" value="999988887777">
+                        <button type="submit" class="btn-sec">Enviar CSRF a Seguro</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

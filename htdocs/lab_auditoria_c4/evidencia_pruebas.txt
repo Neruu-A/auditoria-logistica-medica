@@ -1,0 +1,60 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261206225057
+Nombre de usuario: DESKTOP-J2PKIF6\User
+Usuario RunAs: DESKTOP-J2PKIF6\User
+Nombre de la configuración: 
+Máquina: DESKTOP-J2PKIF6 (Microsoft Windows NT 10.0.19045.0)
+Aplicación host: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\pruebas_seguridad.ps1
+Id. de proceso: 18600
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Pruebas de seguridad - Componente 4 - 2026-12-06 22:50:57
+
+== Respaldo previo de la tabla proveedores ==
+
+Respaldo guardado en C:\Users\User\AppData\Local\Temp\proveedores_snapshot.sql
+
+=== ANTES: proveedor_vulnerable.php ===
+[PASA]  V1 CSRF: acepta un POST sin token y cambia la cuenta bancaria
+        HTTP 200; cuenta del proveedor 2 ahora: 99999999999999
+[PASA]  V2 SQL Injection: '1 OR 1=1' modifica todos los proveedores
+        filas modificadas: 2
+[PASA]  V3 XSS: el payload vuelve sin escapar en la respuesta
+        respuesta: <!DOCTYPE html> <html lang="es"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Auditoría...
+[PASA]  V4 Excepciones: se exponen SQLSTATE, ruta y stack trace
+        HTTP 200; <br /> <b>Fatal error</b>: Uncaught PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server...
+
+=== DESPUES: proveedor_seguro.php ===
+PS>ErrorTerminación(Invoke-WebRequest): "Solicitud rechazada: token CSRF invalido o ausente (HTTP 403)."
+[PASA]  S1 CSRF: POST sin token es rechazado con HTTP 403
+        HTTP 403
+PS>ErrorTerminación(Invoke-WebRequest): "Solicitud rechazada: token CSRF invalido o ausente (HTTP 403)."
+[PASA]  S1b CSRF: token falso es rechazado con HTTP 403
+        HTTP 403
+[PASA]  S2 SQL Injection: '1 OR 1=1' es rechazado y no modifica datos
+        HTTP 200
+[PASA]  S3 XSS (salida): el payload almacenado se muestra codificado (&lt;img ...)
+[PASA]  S4 XSS (entrada): razon social con HTML es rechazada por el servidor
+        HTTP 200
+[PASA]  S5 Validacion servidor: cuenta de 6 digitos es rechazada aunque se omita el navegador
+        HTTP 200
+[PASA]  S6 Flujo valido: con token y datos correctos la actualizacion funciona
+        HTTP 200
+
+== Restaurando la tabla proveedores desde el respaldo ==
+
+
+RESUMEN: 11 pasan, 0 fallan
+Evidencia guardada en C:\xampp\htdocs\lab_auditoria_c4\evidencia_pruebas.txt
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261206225058
+**********************

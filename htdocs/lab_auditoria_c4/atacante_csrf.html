@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Laboratorio C4 - Simulacion de fraude CSRF</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f9; color: #1e293b; padding: 32px 16px; }
+        .box { max-width: 720px; margin: 0 auto 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; }
+        h1 { font-size: 1.2rem; margin-bottom: 8px; }
+        h2 { font-size: 1rem; margin-bottom: 8px; }
+        p, li { font-size: 0.9rem; line-height: 1.5; }
+        button { padding: 10px 16px; border: 0; border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; }
+        .rojo { background: #dc2626; }
+        .verde { background: #0f766e; }
+        code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <!--
+      SOLO PARA EL LABORATORIO LOCAL (localhost) DEL COMPONENTE 4.
+      Simula una pagina externa que envia, sin que la victima lo note, un formulario
+      que cambia la cuenta bancaria de un proveedor.
+      Para que sea realmente "otro sitio", abra ESTA pagina con http://127.0.0.1/...
+      y la aplicacion objetivo con http://localhost/... (son sitios distintos para el navegador).
+    -->
+    <div class="box">
+        <h1>Simulacion de fraude: cambio de cuenta bancaria (CSRF)</h1>
+        <p>Pagina externa del laboratorio. Cada boton envia un POST al modulo de proveedores con una
+           cuenta bancaria ficticia del "atacante" (<code>99999999999999</code>) para el proveedor 2.</p>
+        <ol>
+            <li>Abra <code>proveedor_vulnerable.php</code> y capture la tabla (cuenta original).</li>
+            <li>Pulse el boton rojo y vuelva a la tabla: la cuenta cambio (evidencia del fraude).</li>
+            <li>Restaure el dato y pulse el boton verde: la version segura responde HTTP 403.</li>
+        </ol>
+    </div>
+
+    <div class="box">
+        <h2>ANTES - contra proveedor_vulnerable.php</h2>
+        <form method="POST" action="http://localhost/lab_auditoria_c4/proveedor_vulnerable.php">
+            <input type="hidden" name="id_proveedor" value="2">
+            <input type="hidden" name="razon_social" value="Farmaceutica del ivan">
+            <input type="hidden" name="cuenta_bancaria" value="99999999999999">
+            <button type="submit" class="rojo">Enviar solicitud forjada (sin token)</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h2>DESPUES - contra proveedor_seguro.php</h2>
+        <form method="POST" action="http://localhost/lab_auditoria_c4/proveedor_seguro.php">
+            <input type="hidden" name="id_proveedor" value="2">
+            <input type="hidden" name="razon_social" value="Farmaceutica del ivan">
+            <input type="hidden" name="cuenta_bancaria" value="99999999999999">
+            <button type="submit" class="verde">Enviar solicitud forjada (sin token)</button>
+        </form>
+    </div>
+</body>
+</html>
