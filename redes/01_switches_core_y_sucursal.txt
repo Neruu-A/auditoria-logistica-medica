@@ -1,0 +1,42 @@
+enable
+configure terminal
+hostname SW-CENTRAL-A
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+interface range FastEthernet0/1 - 2
+switchport mode access
+spanning-tree portfast
+no shutdown
+exit
+interface FastEthernet0/24
+switchport mode trunk
+no shutdown
+exit
+end
+write memory
+
+! --- SW-CENTRAL-B ---
+enable
+configure terminal
+hostname SW-CENTRAL-B
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 8192
+interface FastEthernet0/24
+switchport mode trunk
+no shutdown
+exit
+end
+write memory
+
+! --- SW-SUCURSAL ---
+enable
+configure terminal
+hostname SW-SUCURSAL
+spanning-tree mode rapid-pvst
+interface range FastEthernet0/1 - 2
+switchport mode access
+spanning-tree portfast
+no shutdown
+exit
+end
+write memory
